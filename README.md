@@ -1,41 +1,65 @@
 # Omnibeam
 
-Omnibeam turns an Android 8.0 or newer phone into a local Wi-Fi and infrared remote. Choose a protocol or an exact IR profile, give the remote a name, and save it to a room. Controls are built from JSON layouts and the buttons available in the selected IR profile.
+Omnibeam turns an Android phone into a remote for TVs, air conditioners, and other appliances. Use Wi-Fi for a compatible smart TV or MQTT device, or aim an infrared emitter at an appliance that uses a handheld IR remote. Save each remote to a room so you can find it again.
 
-## Connect a device
+**Have the app installed?** Open **My remotes → Add remote**. For instructions for your device, see the [user guide](docs/HELP.md).
 
-Open **Add remote → Discover devices** while the phone and device share a LAN. Select a result or enter the device address manually. Keep the TV on for first-time setup. Guest Wi-Fi and access-point isolation can block discovery and control.
+## Compatibility
 
-| Device | Setup and controls |
+Omnibeam runs on Android 8.0 (API 26) or newer. Choose the connection that matches your device.
+
+| Device | Connection | What you can control |
+| --- | --- | --- |
+| Roku players and TVs | Roku ECP over local HTTP | Navigation, playback, options, replay |
+| Samsung Tizen TVs with the port 8001 remote endpoint | Local WebSocket | Navigation, volume, channels, source, power |
+| LG webOS TVs with the port 3000 endpoint | SSAP and input WebSockets | Navigation, volume, power off |
+| Android TV and Google TV with Android TV Remote Service v2 | Paired TLS connection | Navigation, playback, volume, power |
+| Lights, fans, and plugs that accept MQTT commands | MQTT broker over TCP or TLS | On and off |
+| IR TVs, cable boxes, fans, projectors, and AV receivers | Built-in IR blaster or supported USB emitter | Buttons in the selected remote profile |
+| Mitsubishi Electric ACs using the 144-bit protocol | Infrared | Power, mode, 16–31°C setpoint, fan, vertical swing |
+
+The bundled IR catalogue contains **827 profiles and 17,585 commands**. Check the model of your appliance or its original remote. Models from the same brand can use different signals. A phone can use all Wi-Fi features without an IR blaster.
+
+## Build and install
+
+1. Open the checkout containing the app in Android Studio. Select **JDK 17** for Gradle. In SDK Manager, install **Android SDK Platform 35**, **Build Tools 34.0.0**, and **Android SDK Platform-Tools**.
+2. Build the debug APK from the repository root. Use the included Gradle wrapper.
+
+   ```sh
+   ./gradlew assembleDebug
+   ```
+
+3. Copy `app/build/outputs/apk/debug/app-debug.apk` to your Android phone and open it to install. For a phone connected over USB with debugging enabled and authorized, you can install it directly.
+
+   ```sh
+   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+On Windows, use `gradlew.bat` in place of `./gradlew`. To try your first command after installation, follow the [TV setup instructions](docs/HELP.md#connect-a-smart-tv) or [IR setup instructions](docs/HELP.md#connect-an-infrared-appliance).
+
+## Development
+
+| Where to look | What it contains |
 | --- | --- |
-| Roku | Enable **Settings → System → Advanced system settings → Control by mobile apps**. ECP sends navigation, playback, and replay commands over HTTP on port 8060. |
-| Samsung Tizen | Approve Omnibeam on the TV. The local Samsung remote WebSocket on port 8001 handles navigation, volume, input, and channel commands. Compatibility requires the TV to expose this endpoint. |
-| LG webOS | Accept the registration prompt. SSAP on port 3000 handles audio and power-off. A second WebSocket handles navigation. The app saves the TV-issued client key. |
-| Android TV / Google TV | Enable Android TV Remote Service, choose **Pair TV**, and enter the six-character code. Remote v2 uses protobuf over TLS on ports 6467 and 6466, an Android Keystore client identity, and a public-key pin established during pairing. |
-| MQTT lights, fans, and plugs | Enter a broker URI, such as `ssl://broker.example:8883`, and a command topic. Omnibeam publishes the literal payloads `ON` and `OFF` at QoS 1. Enter the optional broker username when saving and the password on the remote screen. The password lasts for that screen session. TLS uses the phone’s trusted certificates. |
-| TVs, cable boxes, fans, projectors, and receivers with IR | Select **Infrared**, search the brand or model, and choose a matching profile. Point the emitter at the appliance. The catalogue contains 17,585 commands across 827 profiles. |
-| Mitsubishi Electric AC | Select **AC** for models using the Mitsubishi 144-bit protocol. Each press encodes power, mode, 16–31°C setpoint, fan, and vertical swing, calculates the checksum, and repeats the complete frame. The display tracks the last locally sent setting. Another remote can change the appliance independently. |
+| [Android app](app/src/main/java/dev/omnibeam/) | Kotlin and Jetpack Compose screens, Room storage, mDNS and SSDP discovery, network adapters, IR encoding and USB transmission |
+| [Control layouts](app/src/main/assets/layouts.json) | Button labels and commands for network and AC remotes. Other IR remotes get their buttons from their selected profile. |
+| [Android TV messages](app/src/main/proto/) | Pairing and remote-control protobuf definitions |
+| [Automated tests](app/src/test/java/dev/omnibeam/RemoteTest.kt) | Activity startup, Room persistence, IR catalogue encoding, climate packets, and simulated Roku, Samsung, LG, and MQTT connections |
 
-Use the phone’s built-in IR emitter or connect a supported external emitter over USB OTG. USB support targets Irdroid and USB IR Toy sampling-mode adapters with firmware v20+, and Flipper Zero in USB CDC CLI mode. Grant Android USB access when prompted. Other USB-C IR protocols need their own driver. AC support depends on the packet family used by the exact appliance. Wi-Fi wake-up depends on the TV keeping its network interface active in standby.
-
-**Edit remote** changes its name or room and can move it to the top of that room. Remotes, climate settings, and the offline IR catalogue use Room databases. Discovery uses Android NSD and SSDP multicast. The app communicates directly with the selected device or broker.
-
-## Build and verify
-
-Use JDK 17 and Android SDK Platform 35 with Build Tools 34.0.0. Open the repository in Android Studio or run:
+Run the local tests and Android lint from the repository root.
 
 ```sh
-./gradlew assembleDebug testDebugUnitTest lintDebug
+./gradlew testDebugUnitTest lintDebug
 ```
 
-Install the debug APK from `app/build/outputs/apk/debug/app-debug.apk` using Android’s package installer or `adb install -r`. The tests exercise activity startup, Room catalogue lookup, climate encoding and persistence, and local protocol fixtures. Actual IR reception, USB interoperability, discovery on a home LAN, and TV pairing require physical-device testing.
+The automated tests check command encoding and protocol exchanges. Confirm pairing, USB interoperability, IR reception, and discovery on a home LAN with physical devices.
 
-## Catalogue and protocol sources
+## IR catalogue and credits
 
-The prebuilt SQLite asset includes raw signals and parsed NEC, extended NEC, Samsung32, RC5/RC5X, Sony SIRC, and Kaseikyo signals from selected [Flipper-IRDB categories](https://github.com/Lucaslhm/Flipper-IRDB/tree/677dcea60a8bcfb4071062bbb6bf518768505628). To reproduce the asset, check out that revision and run:
+A prebuilt SQLite catalogue ships with the app. For a catalogue update, check out the pinned Flipper-IRDB revision and run the importer from the Omnibeam root. It reads supported parsed protocols and raw recordings and prints the profile and command counts. [Source revision](https://github.com/Lucaslhm/Flipper-IRDB/tree/677dcea60a8bcfb4071062bbb6bf518768505628) · [Importer](scripts/catalog.py)
 
 ```sh
 python3 scripts/catalog.py /path/to/Flipper-IRDB app/src/main/assets/catalog.db
 ```
 
-The importer skips unsupported protocols and untransmittable raw timings. Source data is distributed under CC0. Android TV protobuf definitions come from [androidtvremote2](https://github.com/tronikos/androidtvremote2/tree/387de891bd7d0cacf44ede7841470db153c53009/src/androidtvremote2). License texts are in `notices/`. The Mitsubishi frame layout follows the protocol documented in [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266/blob/master/src/ir_Mitsubishi.h).
+The IR data comes from Flipper-IRDB under CC0. The Android TV protobufs come from androidtvremote2. The Mitsubishi encoder follows the 144-bit frame layout documented by IRremoteESP8266. [License notices](notices/) · [Android TV definitions](https://github.com/tronikos/androidtvremote2/tree/387de891bd7d0cacf44ede7841470db153c53009/src/androidtvremote2) · [Mitsubishi protocol reference](https://github.com/crankyoldgit/IRremoteESP8266/blob/master/src/ir_Mitsubishi.h)
