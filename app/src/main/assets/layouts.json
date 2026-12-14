@@ -1,0 +1,35 @@
+{
+  "Roku": [
+    [["Home","Home"],["Back","Back"]],
+    [null,["▲","Up"],null],
+    [["◀","Left"],["OK","Select"],["▶","Right"]],
+    [null,["▼","Down"],null],
+    [["Rewind","Rev"],["Play / pause","Play"],["Forward","Fwd"]],
+    [["Options","Info"],["Replay","InstantReplay"]]
+  ],
+  "Google TV": [
+    [["Power","26"],["Home","3"],["Back","4"]],
+    [null,["▲","19"],null],
+    [["◀","21"],["OK","23"],["▶","22"]],
+    [null,["▼","20"],null],
+    [["Vol −","25"],["Mute","164"],["Vol +","24"]],
+    [["Previous","88"],["Play / pause","85"],["Next","87"]]
+  ],
+  "Samsung": [
+    [["Power","KEY_POWER"],["Home","KEY_HOME"],["Back","KEY_RETURN"]],
+    [null,["▲","KEY_UP"],null],
+    [["◀","KEY_LEFT"],["OK","KEY_ENTER"],["▶","KEY_RIGHT"]],
+    [null,["▼","KEY_DOWN"],null],
+    [["Vol −","KEY_VOLDOWN"],["Mute","KEY_MUTE"],["Vol +","KEY_VOLUP"]],
+    [["Source","KEY_SOURCE"],["CH −","KEY_CHDOWN"],["CH +","KEY_CHUP"]]
+  ],
+  "LG webOS": [
+    [["Power off","system/turnOff"],["Home","HOME"],["Back","BACK"]],
+    [null,["▲","UP"],null],
+    [["◀","LEFT"],["OK","ENTER"],["▶","RIGHT"]],
+    [null,["▼","DOWN"],null],
+    [["Vol −","audio/volumeDown"],["Vol +","audio/volumeUp"]]
+  ],
+  "MQTT": [[["On","ON"],["Off","OFF"]]],
+  "AC": [[["− 1°C","down"],["+ 1°C","up"]],[["Mode","mode"],["Fan","fan"],["Swing","swing"]],[["Power","power"]]]
+}
